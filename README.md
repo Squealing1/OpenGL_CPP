@@ -3,7 +3,7 @@
 	I plan to use cmake in the future.  
 	Run build.sh to compile the project.  
 	The resulting executable is main.
-<br><br/>
+<br />
 * The resources used are below:  
   + https://learnopengl.com/  
 	https://antongerdelan.net/opengl/index.html  
