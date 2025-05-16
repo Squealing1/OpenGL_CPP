@@ -5,17 +5,12 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow *window);
  
 namespace shape{
-	const int vertex_size = 3;
 	float vertices[] = {
-		// first triangle
 		 0.5f,  0.5f, 0.0f,  // top right
 		 0.5f, -0.5f, 0.0f,  // bottom right
-		-0.5f,  0.5f, 0.0f,  // top left 
-		// second triangle
-		 0.5f, -0.5f, 0.0f,  // bottom right
 		-0.5f, -0.5f, 0.0f,  // bottom left
-		-0.5f,  0.5f, 0.0f   // top left
-	}; 
+		-0.5f,  0.5f, 0.0f   // top left 
+	};
 	unsigned int indices[] = {  // note that we start from 0!
 		0, 1, 3,   // first triangle
 		1, 2, 3    // second triangle
@@ -77,13 +72,12 @@ int main()
 
 
 	// Triangle Stuff
+	// Vertex Buffer Object
 	unsigned int VBO;
 	glGenBuffers(1, &VBO);
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(shape::vertices), shape::vertices, GL_STATIC_DRAW);
-
-
-			
+	
 	unsigned int vertexShader;
 	vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertexShader, 1, &shape::vertexShaderSource, NULL);
@@ -125,22 +119,22 @@ int main()
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
 
-
 	unsigned int VAO;
-	glGenVertexArrays(1, &VAO);  // Vertex Buffer Object
-
-	// Link Vertex Attributes and bind Vertex Array Object
-	// ..:: Initialization code (done once (unless your object frequently changes)) :: ..
+	glGenVertexArrays(1, &VAO);  
+	unsigned int EBO;
+	glGenBuffers(1, &EBO);
+	// ..:: Initialization code :: ..
 	// 1. bind Vertex Array Object
 	glBindVertexArray(VAO);
-	// 2. copy our vertices array in a buffer for OpenGL to use
+	// 2. copy our vertices array in a vertex buffer for OpenGL to use
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(shape::vertices), shape::vertices, GL_STATIC_DRAW);
-	// 3. then set our vertex attributes pointers
-	glVertexAttribPointer(0, shape::vertex_size, GL_FLOAT, GL_FALSE,  shape::vertex_size * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0);  
-
-
+	// 3. copy our index array in a element buffer for OpenGL to use
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(shape::indices), shape::indices, GL_STATIC_DRAW);
+	// 4. then set the vertex attributes pointers
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0); 
 	// Rendering loop
 	while(!glfwWindowShouldClose(window))
 	{
@@ -150,7 +144,7 @@ int main()
 		glClear(GL_COLOR_BUFFER_BIT);
 		glUseProgram(shaderProgram);
 		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, sizeof(shape::vertices));
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		// Check and call events and swap the buffers
 		glfwSwapBuffers(window);
 		glfwPollEvents();    
