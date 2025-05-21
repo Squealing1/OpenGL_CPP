@@ -8,7 +8,9 @@
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);  
 void processInput(GLFWwindow *window);
  
-
+namespace globals{
+	float c_mix = 0.5;
+}
 
 int main()
 {
@@ -41,6 +43,9 @@ int main()
 	// Set viewport
 	glViewport(0, 0, 800, 600);
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);  
+
+	Shader ourShader("shaders/3.3.shader.vs", "shaders/3.3.shader.fs");
+
 
 	unsigned int texture0;
 	glGenTextures(1, &texture0);
@@ -91,8 +96,7 @@ int main()
 		-0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 1.0f    // top left 
 	};
 
-	Shader ourShader("shaders/3.3.shader.vs", "shaders/3.3.shader.fs");
-
+	
 
     unsigned int indices[] = {  
         0, 1, 3, // first triangle
@@ -123,6 +127,7 @@ int main()
 	ourShader.use();
 	ourShader.setInt("texture0",0);
 	ourShader.setInt("texture1", 1); // set with shader class
+	ourShader.setFloat("mixRatio",0.5f);
 
 	// Rendering loop
 	while(!glfwWindowShouldClose(window))
@@ -134,6 +139,7 @@ int main()
 		// Set window background color
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		// Render the triangle
+		ourShader.setFloat("mixRatio",globals::c_mix);
 		ourShader.use();
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, texture0);
@@ -161,9 +167,18 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
     glViewport(0, 0, width, height);
 }
+bool pressedKey(GLFWwindow *window, int key)
+{
+	return glfwGetKey(window, key) == GLFW_PRESS;
+}
+
 void processInput(GLFWwindow *window)
 {
-    if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS ||
-		glfwGetKey(window, GLFW_KEY_ENTER) == GLFW_PRESS)
+    if(pressedKey(window,GLFW_KEY_ESCAPE) || pressedKey(window,GLFW_KEY_ENTER))
         glfwSetWindowShouldClose(window, true);
+	if(pressedKey(window, GLFW_KEY_UP)) globals::c_mix += 0.01;
+	if(pressedKey(window, GLFW_KEY_DOWN)) globals::c_mix -= 0.01;
+	if(globals::c_mix > 1.0f) globals::c_mix = 1.0f;
+	if(globals::c_mix < 0.0f) globals::c_mix = 0.0f;
+
 }
