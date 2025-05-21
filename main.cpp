@@ -86,7 +86,6 @@ int main()
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		// Render the triangle
 		ourShader.use();
-		ourShader.setFloat("offset",1.0f); 
 		glBindVertexArray(VAO);
 		glDrawArrays(GL_TRIANGLES, 0, 3);
 
