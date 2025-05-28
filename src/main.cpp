@@ -156,19 +156,30 @@ int main()
 	ourShader.use();
 	ourShader.setInt("texture0",0);
 	ourShader.setInt("texture1", 1); // set with shader class
+	glm::mat4 view = glm::mat4(1.0f);
+		// note that we're translating the scene in the reverse direction of where we want to move
+	view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+	glm::mat4 projection;
+	projection = glm::perspective(glm::radians(46.0f), 800.0f / 600.0f, 0.1f, 100.0f);
+	int viewLoc = glGetUniformLocation(ourShader.ID, "view");
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+	int projectionLoc = glGetUniformLocation(ourShader.ID, "projection");
+	glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
 
-
+	glm::mat4 model = glm::mat4(1.0f);
+	int modelLoc = glGetUniformLocation(ourShader.ID, "model");
 
 
 
 	// Rendering loop
+	glEnable(GL_DEPTH_TEST);
 	while(!glfwWindowShouldClose(window))
 	{
 		// Input
 		processInput(window);
 		// Rendering
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		// Set window background color
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		// Render the triangle
@@ -180,20 +191,10 @@ int main()
 
 		// Matrix Transformation
 		glBindVertexArray(VAO); 
-		glm::mat4 model = glm::mat4(1.0f);
-		glm::mat4 view = glm::mat4(1.0f);
-		// note that we're translating the scene in the reverse direction of where we want to move
-		view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
-		glm::mat4 projection;
-		projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
+		model = glm::mat4(1.0f);
 		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(50.0f), glm::vec3(0.5f, 1.0f, 0.0f));  	
-		int modelLoc = glGetUniformLocation(ourShader.ID, "model");
+		
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
-		int viewLoc = glGetUniformLocation(ourShader.ID, "view");
-		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
-		int projectionLoc = glGetUniformLocation(ourShader.ID, "projection");
-		glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
-
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 
 		// Check and call events and swap the buffers
