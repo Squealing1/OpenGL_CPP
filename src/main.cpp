@@ -9,8 +9,17 @@
 #include <glm/gtc/type_ptr.hpp>
 // Will start work on shader class
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);  
-void processInput(GLFWwindow *window);
 
+struct direction{
+	float up = false;
+	float down = false;
+	float right = false;
+	float left = false;
+	float foward = false;
+	float backward = false;
+};
+
+void processInput(GLFWwindow *window, struct direction &d);
 
 int main()
 {
@@ -85,7 +94,7 @@ int main()
 	}
 	stbi_image_free(data);
 
-		float vertices[] = {
+	float vertices[] = {
 		-0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
 		 0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
 		 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
@@ -163,25 +172,23 @@ int main()
 	ourShader.use();
 	ourShader.setInt("texture0",0);
 	ourShader.setInt("texture1", 1); // set with shader class
-	glm::mat4 view = glm::mat4(1.0f);
-		// note that we're translating the scene in the reverse direction of where we want to move
-	view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
-	glm::mat4 projection;
+		glm::mat4 projection;
 	projection = glm::perspective(glm::radians(46.0f), 800.0f / 600.0f, 0.1f, 100.0f);
-	int viewLoc = glGetUniformLocation(ourShader.ID, "view");
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
-	int projectionLoc = glGetUniformLocation(ourShader.ID, "projection");
+		int projectionLoc = glGetUniformLocation(ourShader.ID, "projection");
 	glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
 
 	
+	struct direction d = {0.0f,0.0f,0.0f,0.0f,0.0f,0.0f};
+	glm::mat4 view = glm::mat4(1.0f);
+	view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.3f));
 
 	// Rendering loop
 	glEnable(GL_DEPTH_TEST);
 	while(!glfwWindowShouldClose(window))
 	{
 		// Input
-		processInput(window);
+		processInput(window,d);
 		// Rendering
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		// Set window background color
@@ -192,6 +199,15 @@ int main()
 		glBindTexture(GL_TEXTURE_2D, texture0);
 		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, texture1);
+		// note that we're translating the scene in the reverse direction of where we want to move
+		float delta_x = 0.05f*(d.right - d.left);
+		float delta_z = 0.05f*(d.foward - d.backward);
+		float delta_y = 0.05f*(d.up - d.down);
+		view = glm::translate(view, glm::vec3(0.0f+delta_x, 0.0f+delta_y, delta_z));
+		int viewLoc = glGetUniformLocation(ourShader.ID, "view");
+
+		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+
 
 		// Matrix Transformation
 		glBindVertexArray(VAO); 
@@ -223,11 +239,16 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 bool key_press(GLFWwindow *window, int key){
 	return glfwGetKey(window, key) == GLFW_PRESS; 
 }
-void processInput(GLFWwindow *window)
+void processInput(GLFWwindow *window, struct direction &d)
 {
 	// Exit
     if(key_press(window, GLFW_KEY_ESCAPE) || key_press(window, GLFW_KEY_ENTER) || (key_press(window, GLFW_KEY_CAPS_LOCK) && key_press(window,GLFW_KEY_LEFT_BRACKET)))
         glfwSetWindowShouldClose(window, true);
 	// Move Camera
-
-}
+	d.foward = key_press(window, GLFW_KEY_W) ? 1.0f : 0.0f;
+	d.backward = key_press(window, GLFW_KEY_S) ? 1.0f : 0.0f;
+	d.left = key_press(window, GLFW_KEY_D)  ? 1.0f : 0.0f;
+	d.right = key_press(window, GLFW_KEY_A) ? 1.0f : 0.0f;
+	d.up = key_press(window, GLFW_KEY_E)    ? 1.0f : 0.0f;
+	d.down = key_press(window, GLFW_KEY_Q)  ? 1.0f : 0.0f;
+}                                          
