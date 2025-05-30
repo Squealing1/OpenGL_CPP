@@ -10,7 +10,6 @@
 // Will start work on shader class
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);  
 void processInput(GLFWwindow *window);
- 
 
 
 int main()
@@ -144,10 +143,6 @@ int main()
 	Shader ourShader("shaders/3.3.shader.vs", "shaders/3.3.shader.fs");
 
 
-    unsigned int indices[] = {  
-        0, 1, 3, // first triangle
-        1, 2, 3  // second triangle
-    };
     unsigned int VBO, VAO;
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
@@ -219,7 +214,7 @@ int main()
 
 	glfwTerminate();
 	return 0;
-}
+	}
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
