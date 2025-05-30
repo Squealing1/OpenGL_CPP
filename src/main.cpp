@@ -225,6 +225,9 @@ bool key_press(GLFWwindow *window, int key){
 }
 void processInput(GLFWwindow *window)
 {
+	// Exit
     if(key_press(window, GLFW_KEY_ESCAPE) || key_press(window, GLFW_KEY_ENTER) || (key_press(window, GLFW_KEY_CAPS_LOCK) && key_press(window,GLFW_KEY_LEFT_BRACKET)))
         glfwSetWindowShouldClose(window, true);
+	// Move Camera
+
 }
