@@ -167,7 +167,7 @@ int main()
 		// note that we're translating the scene in the reverse direction of where we want to move
 	view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
 	glm::mat4 projection;
-	projection = glm::perspective(glm::radians(46.0f), 800.0f / 600.0f, 0.1f, 100.0f);
+	projection = glm::perspective(glm::radians(90.0f), 200.0f / 600.0f, 0.1f, 100.0f);
 	int viewLoc = glGetUniformLocation(ourShader.ID, "view");
 	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
 	int projectionLoc = glGetUniformLocation(ourShader.ID, "projection");
