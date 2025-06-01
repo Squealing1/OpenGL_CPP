@@ -1,4 +1,4 @@
 #!/bin/sh
 ./build.sh
-./main
+./build/OpenGL_CPP
 exit 0
