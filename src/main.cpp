@@ -45,6 +45,10 @@ int main()
 		return -1;
 	}
 	glfwMakeContextCurrent(window);
+	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);  
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetCursorPosCallback(window, mouse_callback);  
+	glfwSetScrollCallback(window, scroll_callback); 
 
 	// Start GLAD
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
@@ -55,7 +59,6 @@ int main()
 
 	// Set viewport
 	glViewport(0, 0, 800, 600);
-	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);  
 
 	unsigned int texture0;
 	glGenTextures(1, &texture0);
@@ -181,21 +184,18 @@ int main()
 
 
     glm::mat4 view = glm::mat4(1.0f);
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
+	
 	// Rendering loop
 	glEnable(GL_DEPTH_TEST);
 	while(!glfwWindowShouldClose(window))
 	{
-        float currentFrame = glfwGetTime();
+        float currentFrame = static_cast<float>(glfwGetTime());
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 		// Input
-		glfwSetCursorPosCallback(window, mouse_callback);  
-		glfwSetScrollCallback(window, scroll_callback); 
+		processInput(window);
 		projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
 		ourShader.setMat4("projection", projection);
-		processInput(window);
 		// Rendering
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		// Set window background color
