@@ -7,23 +7,19 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-
+#include <camera.h>
 // Function Prototypes
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);  
 void processInput(GLFWwindow *window);
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
+Camera ourCamera;
 // Global Variables
-glm::vec3 cameraPos   = glm::vec3(0.0f, 0.0f,  3.0f);
-glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
-glm::vec3 cameraUp    = glm::vec3(0.0f, 1.0f,  0.0f);
+float pitch = 0.0f;
 float deltaTime = 0.0f;	// Time between current frame and last frame
 float lastFrame = 0.0f; // Time of last frame
 float lastX = 400, lastY = 300;
-float yaw = -90.0f;
-float pitch = 0.0f;
-float roll = 0.0f;
-float fov = 45.0f;
-bool firstMouse = true;
+
+
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 int main()
 {
@@ -46,9 +42,9 @@ int main()
 	}
 	glfwMakeContextCurrent(window);
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);  
-	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-	glfwSetCursorPosCallback(window, mouse_callback);  
-	glfwSetScrollCallback(window, scroll_callback); 
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glfwSetCursorPosCallback(window, mouse_callback);
+    glfwSetScrollCallback(window, scroll_callback);
 
 	// Start GLAD
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
@@ -181,6 +177,7 @@ int main()
 	ourShader.setInt("texture1", 1); // set with shader class
 
 	glm::mat4 projection;
+    float fov = 45.0f;
 
 
     glm::mat4 view = glm::mat4(1.0f);
@@ -194,7 +191,7 @@ int main()
         lastFrame = currentFrame;
 		// Input
 		processInput(window);
-		projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
+
 		ourShader.setMat4("projection", projection);
 		// Rendering
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -222,8 +219,11 @@ int main()
 
 			glDrawArrays(GL_TRIANGLES, 0, 36);
 		}
-		view = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
+        view = ourCamera.GetViewMatrix();
         ourShader.setMat4("view",view);
+        fov = ourCamera.Zoom;
+        projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
+        ourShader.setMat4("projection",projection);
 
 		// Check and call events and swap the buffers
 		glfwSwapBuffers(window);
@@ -243,56 +243,27 @@ bool key_press(GLFWwindow *window, int key){
 }
 void processInput(GLFWwindow *window)
 {
-    float cameraSpeed = 2.5f * deltaTime;
     if(key_press(window, GLFW_KEY_ESCAPE) || key_press(window, GLFW_KEY_ENTER) || (key_press(window, GLFW_KEY_CAPS_LOCK) && key_press(window,GLFW_KEY_LEFT_BRACKET)))
         glfwSetWindowShouldClose(window, true);
-    if (key_press(window, GLFW_KEY_W))
-        cameraPos += cameraSpeed * cameraFront;
-    if (key_press(window, GLFW_KEY_S))
-        cameraPos -= cameraSpeed * cameraFront;
-    if (key_press(window, GLFW_KEY_A))
-        cameraPos -= glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
-    if (key_press(window, GLFW_KEY_D))
-        cameraPos += glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
+
+    if (key_press(window, GLFW_KEY_W)) ourCamera.ProcessKeyboard(Camera_Movement::FORWARD,deltaTime);
+    if (key_press(window, GLFW_KEY_A)) ourCamera.ProcessKeyboard(Camera_Movement::LEFT,deltaTime);
+    if (key_press(window, GLFW_KEY_S)) ourCamera.ProcessKeyboard(Camera_Movement::BACKWARD,deltaTime);
+    if (key_press(window, GLFW_KEY_D)) ourCamera.ProcessKeyboard(Camera_Movement::RIGHT,deltaTime);
 }
 
 void mouse_callback(GLFWwindow* window, double xpos, double ypos){
-    if (firstMouse)
-    {
-        lastX = xpos;
-        lastY = ypos;
-        firstMouse = false;
-    }
+
 
 	float xoffset = xpos - lastX;
 	float yoffset = lastY - ypos; // reversed since y-coordinates range from bottom to top
 	lastX = xpos;
 	lastY = ypos;
+    ourCamera.ProcessMouseMovement(xoffset, yoffset);
 
-	const float sensitivity = 0.1f;
-	xoffset *= sensitivity;
-	yoffset *= sensitivity;
-
-	yaw   += xoffset;
-	pitch += yoffset;  
-
-	if(pitch > 89.0f)
-	  pitch =  89.0f;
-	if(pitch < -89.0f)
-	  pitch = -89.0f;
-
-	glm::vec3 direction;
-	direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-	direction.y = sin(glm::radians(pitch));
-	direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
-	cameraFront = glm::normalize(direction);
 
 }
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 {
-    fov -= (float)yoffset;
-    if (fov < 1.0f)
-        fov = 1.0f;
-    if (fov > 45.0f)
-        fov = 45.0f; 
+    ourCamera.ProcessMouseScroll(yoffset);
 }
