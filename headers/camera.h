@@ -4,6 +4,7 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <iostream>
 
 // Defines several possible options for camera movement. Used as abstraction to stay away from window-system specific input methods
 enum Camera_Movement {
@@ -59,10 +60,70 @@ public:
         updateCameraVectors();
     }
 
+
+    static glm::mat4 lookAt(glm::vec3 position, glm::vec3 target, glm::vec3 worldUP){
+        glm::vec3 dir = glm::normalize(position - target);
+        glm::vec3 right = glm::normalize(glm::cross(glm::normalize(worldUP),dir));
+        glm::vec3 up = glm::cross(dir,right);
+        return lookAt(right,up,dir,position);
+
+    }
+
+    static glm::mat4 lookAtWorking(glm::vec3 rit, glm::vec3 up, glm::vec3 dir, glm::vec3 pos){
+        glm::mat4 translation = glm::mat4(1.0f); // Identity matrix by default
+        translation[3][0] = -pos.x; // Fourth column, first row
+        translation[3][1] = -pos.y;
+        translation[3][2] = -pos.z;
+        glm::mat4 rotation = glm::mat4(1.0f);
+        rotation[0][0] = rit.x; // First column, first row
+        rotation[1][0] = rit.y;
+        rotation[2][0] = rit.z;
+        rotation[0][1] = up.x; // First column, second row
+        rotation[1][1] = up.y;
+        rotation[2][1] = up.z;
+        rotation[0][2] = dir.x; // First column, third row
+        rotation[1][2] = dir.y;
+        rotation[2][2] = dir.z;
+
+        // Return lookAt matrix as combination of translation and rotation matrix
+        return rotation * translation; // Remember to read from right to left (first translation then rotation)
+
+    }
+
+    static glm::mat4 lookAt(glm::vec3 rit, glm::vec3 upp, glm::vec3 dir, glm::vec3 pos){
+        glm::mat4 rot = glm::mat4(1.0f);
+
+        rot[0][0] = rit.x; rot[1][0] = rit.y; rot[2][0] = rit.z;
+        rot[0][1] = upp.x; rot[1][1] = upp.y; rot[2][1] = upp.z;
+        rot[0][2] = dir.x; rot[1][2] = dir.y; rot[2][2] = dir.z;
+
+        glm::mat4 trans = glm::mat4(1.0f);
+        trans[3][0] = -pos.x;
+        trans[3][1] = -pos.y;
+        trans[3][2] = -pos.z;
+
+        return rot*trans;
+    }
+
+    static void printMatrix(glm::mat4 mat4){
+        for(unsigned int row = 0; row < 4; row++){
+            for(unsigned int col = 0; col < 4; col++){
+                std::cout << mat4[col][row] << ",\t";
+            }
+            std::cout << std::endl;
+        }
+    }
+
     // returns the view matrix calculated using Euler Angles and the LookAt Matrix
     glm::mat4 GetViewMatrix()
     {
-        return glm::lookAt(Position, Position + Front, Up);
+        glm::mat4 mine = lookAt(Position,Position + Front, Up);
+        std::cout << "MINE ----\n";
+        printMatrix(mine);
+        glm::mat4 theirs = glm::lookAt(Position,Position + Front, Up);
+        std::cout << "THEIRS ----\n";
+        printMatrix(theirs);
+        return mine;
     }
 
     // processes input received from any keyboard-like input system. Accepts input parameter in the form of camera defined ENUM (to abstract it from windowing systems)
