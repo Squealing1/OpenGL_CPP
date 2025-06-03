@@ -204,7 +204,11 @@ int main()
 		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, texture1);
 
-
+        view = ourCamera.GetViewMatrix();
+        ourShader.setMat4("view",view);
+        fov = ourCamera.Zoom;
+        projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
+        ourShader.setMat4("projection",projection);
         
 		// Matrix Transformation
 		glBindVertexArray(VAO); 
@@ -219,11 +223,7 @@ int main()
 
 			glDrawArrays(GL_TRIANGLES, 0, 36);
 		}
-        view = ourCamera.GetViewMatrix();
-        ourShader.setMat4("view",view);
-        fov = ourCamera.Zoom;
-        projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
-        ourShader.setMat4("projection",projection);
+
 
 		// Check and call events and swap the buffers
 		glfwSwapBuffers(window);

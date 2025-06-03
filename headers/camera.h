@@ -21,6 +21,7 @@ const float SENSITIVITY =  0.1f;
 const float ZOOM        =  45.0f;
 
 
+
 // An abstract camera class that processes input and calculates the corresponding Euler Angles, Vectors and Matrices for use in OpenGL
 class Camera
 {
@@ -68,14 +69,17 @@ public:
     void ProcessKeyboard(Camera_Movement direction, float deltaTime)
     {
         float velocity = MovementSpeed * deltaTime;
+        glm::vec3 noYFront = removeY(Front);
+        glm::vec3 noYRight = removeY(Right);
         if (direction == FORWARD)
-            Position += Front * velocity;
+            Position += noYFront * velocity;
         if (direction == BACKWARD)
-            Position -= Front * velocity;
+            Position -= noYFront * velocity;
         if (direction == LEFT)
-            Position -= Right * velocity;
+            Position -= noYRight * velocity;
         if (direction == RIGHT)
-            Position += Right * velocity;
+            Position += noYRight * velocity;
+
     }
 
     // processes input received from a mouse input system. Expects the offset value in both the x and y direction.
@@ -111,6 +115,17 @@ public:
     }
 
 private:
+    static glm::vec3 scaleVec(glm::vec3 vector,float scale){
+        return glm::vec3(
+            vector.x*scale,
+            vector.y*scale,
+            vector.z*scale
+            );
+    }
+    static glm::vec3 removeY(glm::vec3 vector){
+        glm::vec3 noYVec = glm::normalize(glm::vec3(vector.x,0.0f,vector.z));
+        return scaleVec(noYVec,vector.length());
+    }
     // calculates the front vector from the Camera's (updated) Euler Angles
     void updateCameraVectors()
     {
