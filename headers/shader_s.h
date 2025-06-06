@@ -10,6 +10,8 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 
+#define UNIFORM_LOCATION glGetUniformLocation(ID, name.c_str())
+
 class Shader
 {
 public:
@@ -78,24 +80,31 @@ public:
     }
     // utility uniform functions
     // ------------------------------------------------------------------------
+
     void setBool(const std::string &name, bool value) const
     {         
-        glUniform1i(glGetUniformLocation(ID, name.c_str()), (int)value); 
+        glUniform1i(UNIFORM_LOCATION, (int)value);
     }
     // ------------------------------------------------------------------------
     void setInt(const std::string &name, int value) const
     { 
-        glUniform1i(glGetUniformLocation(ID, name.c_str()), value); 
+        glUniform1i(UNIFORM_LOCATION, value);
     }
     // ------------------------------------------------------------------------
     void setFloat(const std::string &name, float value) const
     { 
-        glUniform1f(glGetUniformLocation(ID, name.c_str()), value); 
+        glUniform1f(UNIFORM_LOCATION, value);
     }
 	void setMat4(const std::string &name, glm::mat4 value)
 	{
-		glUniformMatrix4fv(glGetUniformLocation(ID, name.c_str()),1, GL_FALSE, glm::value_ptr(value));
+        glUniformMatrix4fv(UNIFORM_LOCATION,1, GL_FALSE, glm::value_ptr(value));
 	}
+    void setVec3(const std::string &name, glm::vec3 value){
+        glUniformMatrix4fv(UNIFORM_LOCATION,1, GL_FALSE, glm::value_ptr(value));
+    }
+    void setVec3(const std::string &name, float x, float y, float z){
+        setVec3(name,glm::vec3(x,y,z));
+    }
 
 
 private:
