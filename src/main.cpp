@@ -122,8 +122,8 @@ int main()
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, vertex_count * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
     lightingShader.use();
-    lightingShader.setVec3("objectColor", 1.0f, 1.0f, 1.0f);
-    lightingShader.setVec3("lightColor",  1.0f, 1.0f, 1.0f);
+    lightingShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+    lightingShader.setVec3("lightColor",   glm::vec3(1.0f, 1.0f, 1.0f));
     lightingShader.use();
     glm::mat4 objectModel = glm::mat4(1.0f);
     objectModel = glm::translate(objectModel, lightPos);
@@ -142,8 +142,8 @@ int main()
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
     lightSourceShader.use();
-    lightSourceShader.setVec3("objectColor", 1.0f, 0.5f, 0.31f);
-    lightSourceShader.setVec3("lightColor",  1.0f, 1.0f, 1.0f);
+    lightSourceShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+    lightSourceShader.setVec3("lightColor",   glm::vec3(1.0f, 1.0f, 1.0f));
     glm::mat4 lightModel = glm::mat4(1.0f);
     lightModel = glm::translate(lightModel, lightPos);
     lightModel = glm::scale(lightModel, glm::vec3(0.2f));
@@ -182,8 +182,6 @@ int main()
         glBindVertexArray(objectVAO);
         projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
         lightingShader.use();
-        lightingShader.setVec3("objectColor", 1.0f, 0.0f, 0.0f);
-        lightingShader.setVec3("lightColor",  1.0f, 1.0f, 1.0f);
         lightingShader.setMat4("view",view);
         lightingShader.setMat4("projection",projection);
         glDrawArrays(GL_TRIANGLES, 0, 36);

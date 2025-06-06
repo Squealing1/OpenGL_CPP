@@ -100,11 +100,9 @@ public:
         glUniformMatrix4fv(UNIFORM_LOCATION,1, GL_FALSE, glm::value_ptr(value));
 	}
     void setVec3(const std::string &name, glm::vec3 value){
-        glUniformMatrix4fv(UNIFORM_LOCATION,1, GL_FALSE, glm::value_ptr(value));
+        glUniform3fv(UNIFORM_LOCATION,1, glm::value_ptr(value));
     }
-    void setVec3(const std::string &name, float x, float y, float z){
-        setVec3(name,glm::vec3(x,y,z));
-    }
+
 
 
 private:
