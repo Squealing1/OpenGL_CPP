@@ -19,6 +19,9 @@ float deltaTime = 0.0f;	// Time between current frame and last frame
 float lastFrame = 0.0f; // Time of last frame
 float lastX = 400, lastY = 300;
 glm::vec3 lightPos(0.0f, 0.0f, -2.0f);
+float mxoffset = 0.0f;
+float myoffset = 0.0f;
+void update_deltatime();
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 int main()
@@ -110,7 +113,7 @@ int main()
 
 
     unsigned int VBO;
-     glGenBuffers(1, &VBO);
+    glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
@@ -130,6 +133,7 @@ int main()
     objectModel = glm::translate(objectModel, glm::vec3(-0.3,0.0f,0.0f));
     objectModel = glm::scale(objectModel, glm::vec3(0.2f));
     lightingShader.setMat4("model",objectModel);
+
 
 
     // Light Source -------------------------------------------------
@@ -162,11 +166,8 @@ int main()
 	glEnable(GL_DEPTH_TEST);
 	while(!glfwWindowShouldClose(window))
 	{
-        float currentFrame = static_cast<float>(glfwGetTime());
-        deltaTime = currentFrame - lastFrame;
-        lastFrame = currentFrame;
 		// Input
-		processInput(window);
+
 		// Rendering
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		// Set window background color
@@ -177,6 +178,7 @@ int main()
 
         
 		// Matrix Transformation
+        processInput(window);
         view = ourCamera.GetViewMatrix();      
         fov = ourCamera.Zoom;
         glBindVertexArray(objectVAO);
@@ -209,28 +211,45 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 bool key_press(GLFWwindow *window, int key){
 	return glfwGetKey(window, key) == GLFW_PRESS; 
 }
+
+void reset_mouse_offset(){
+    mxoffset = 0.0f;
+    myoffset = 0.0f;
+}
+
 void processInput(GLFWwindow *window)
 {
-    if(key_press(window, GLFW_KEY_ESCAPE) || key_press(window, GLFW_KEY_ENTER) || (key_press(window, GLFW_KEY_CAPS_LOCK) && key_press(window,GLFW_KEY_LEFT_BRACKET)))
-        glfwSetWindowShouldClose(window, true);
 
+    if(key_press(window, GLFW_KEY_ESCAPE) || key_press(window, GLFW_KEY_ENTER) || (key_press(window, GLFW_KEY_CAPS_LOCK) && key_press(window,GLFW_KEY_LEFT_BRACKET)))
+    glfwSetWindowShouldClose(window, true);
+    update_deltatime();
     if (key_press(window, GLFW_KEY_W)) ourCamera.ProcessKeyboard(Camera_Movement::FORWARD,deltaTime);
     if (key_press(window, GLFW_KEY_A)) ourCamera.ProcessKeyboard(Camera_Movement::LEFT,deltaTime);
     if (key_press(window, GLFW_KEY_S)) ourCamera.ProcessKeyboard(Camera_Movement::BACKWARD,deltaTime);
     if (key_press(window, GLFW_KEY_D)) ourCamera.ProcessKeyboard(Camera_Movement::RIGHT,deltaTime);
+
+
 }
+
+void update_deltatime(){
+    float currentFrame = static_cast<float>(glfwGetTime());
+    deltaTime = currentFrame - lastFrame;
+    lastFrame = currentFrame;
+}
+
+
+
 
 void mouse_callback(GLFWwindow* window, double xpos, double ypos){
-
-
-	float xoffset = xpos - lastX;
-	float yoffset = lastY - ypos; // reversed since y-coordinates range from bottom to top
-	lastX = xpos;
-	lastY = ypos;
-    ourCamera.ProcessMouseMovement(xoffset, yoffset);
-
+    mxoffset += xpos - lastX;
+    myoffset += lastY - ypos; // reversed since y-coordinates range from bottom to top
+    lastX = xpos;
+    lastY = ypos;
+    ourCamera.ProcessMouseMovement(mxoffset, myoffset);
+    reset_mouse_offset();
 
 }
+
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 {
     ourCamera.ProcessMouseScroll(yoffset);
