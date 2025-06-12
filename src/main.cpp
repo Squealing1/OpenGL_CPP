@@ -24,6 +24,7 @@ float myoffset = 0.0f;
 void update_deltatime();
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
+void render(GLFWwindow* window,glm::mat4 view, glm::mat4 projection, float fov, Shader lightingShader, Shader lightSourceShader,unsigned int lightVAO, unsigned int objectVAO);
 int main()
 {
 	// Initization
@@ -44,7 +45,7 @@ int main()
 		return -1;
 	}
 	glfwMakeContextCurrent(window);
-	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);  
+    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     glfwSetCursorPosCallback(window, mouse_callback);
     glfwSetScrollCallback(window, scroll_callback);
@@ -161,28 +162,48 @@ int main()
 	glm::mat4 projection;
     float fov = 45.0f;
     glm::mat4 view = glm::mat4(1.0f);
-	
+    float startTime = static_cast<float>(glfwGetTime());
+    float FPS = 60;
+
 	// Rendering loop
 	glEnable(GL_DEPTH_TEST);
 	while(!glfwWindowShouldClose(window))
 	{
+        float currentTime = static_cast<float>(glfwGetTime());
+        float timePassed = currentTime - startTime;
 		// Input
-
+        update_deltatime();
+        processInput(window);
 		// Rendering
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		// Set window background color
-		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 
+        projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
 
 
 
         
 		// Matrix Transformation
-        processInput(window);
+
         view = ourCamera.GetViewMatrix();      
         fov = ourCamera.Zoom;
+
+        if(timePassed >= 1/FPS){
+            render(window,view,projection,fov,lightingShader,lightSourceShader,lightVAO,objectVAO);
+            startTime=static_cast<float>(glfwGetTime());
+        }
+        glfwPollEvents();
+
+	}
+
+	glfwTerminate();
+	return 0;
+	}
+
+void render(GLFWwindow* window,glm::mat4 view, glm::mat4 projection, float fov, Shader lightingShader, Shader lightSourceShader,unsigned int lightVAO, unsigned int objectVAO)	{
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        // Set window background color
+        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glBindVertexArray(objectVAO);
-        projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
+
         lightingShader.use();
         lightingShader.setMat4("view",view);
         lightingShader.setMat4("projection",projection);
@@ -195,19 +216,17 @@ int main()
         lightSourceShader.setMat4("projection",projection);
         glDrawArrays(GL_TRIANGLES, 0, 36);
 
-		// Check and call events and swap the buffers
-		glfwSwapBuffers(window);
-		glfwPollEvents();    
-	}
+        // Check and call events and swap the buffers
+        glfwSwapBuffers(window);
 
-	glfwTerminate();
-	return 0;
-	}
+}
+
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
     glViewport(0, 0, width, height);
 }
+
 bool key_press(GLFWwindow *window, int key){
 	return glfwGetKey(window, key) == GLFW_PRESS; 
 }
@@ -222,7 +241,6 @@ void processInput(GLFWwindow *window)
 
     if(key_press(window, GLFW_KEY_ESCAPE) || key_press(window, GLFW_KEY_ENTER) || (key_press(window, GLFW_KEY_CAPS_LOCK) && key_press(window,GLFW_KEY_LEFT_BRACKET)))
     glfwSetWindowShouldClose(window, true);
-    update_deltatime();
     if (key_press(window, GLFW_KEY_W)) ourCamera.ProcessKeyboard(Camera_Movement::FORWARD,deltaTime);
     if (key_press(window, GLFW_KEY_A)) ourCamera.ProcessKeyboard(Camera_Movement::LEFT,deltaTime);
     if (key_press(window, GLFW_KEY_S)) ourCamera.ProcessKeyboard(Camera_Movement::BACKWARD,deltaTime);
