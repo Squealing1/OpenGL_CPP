@@ -9,18 +9,32 @@ uniform vec3 viewPos;
 
 void main()
 {
+    // World space to view space conversion
+    vec3 lightPosV = lightPos - viewPos;
+    vec3 FragPosV = FragPos - viewPos;
+    vec3 NormalHeadV = (FragPos + Normal) - viewPos;
+    vec3 NormalV = NormalHeadV-FragPosV;
+
+
     float ambientStrength = 0.1;
     float specularStrength = 0.5;
     vec3 ambient = ambientStrength * lightColor;
-    vec3 viewDir = normalize(viewPos - FragPos);
-    vec3 lightDir = normalize(lightPos - FragPos);
-    vec3 norm = normalize(Normal);
+
+    vec3 lightDir = normalize(lightPosV - FragPosV);
+    vec3 viewDir = normalize(-FragPosV);
+
+    vec3 norm = normalize(NormalV);
+
+
+    float diff = max(dot(norm, lightDir), 0.0);
+    vec3 diffuse = diff * lightColor;
+
+
     vec3 reflectDir = reflect(-lightDir, norm);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), 32);
     vec3 specular = specularStrength * spec * lightColor;
 
-    float diff = max(dot(norm, lightDir), 0.0);
-    vec3 diffuse = diff * lightColor;
+
     vec3 result = (ambient + diffuse + specular) * objectColor;
     FragColor = vec4(result, 1.0);
 

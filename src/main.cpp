@@ -185,7 +185,7 @@ int main()
     float globalStartTime = static_cast<float>(glfwGetTime());
     float FPS = 60;
     float lightMoveDistance = 1.0f;
-    float move_freq = 1.0f;
+    float move_freq = 0.1f;
     // Rendering loop
     glEnable(GL_DEPTH_TEST);
     while(!glfwWindowShouldClose(window))
@@ -208,7 +208,7 @@ int main()
         scene.projection = projection;
         // Prevents stuttering by rendering at the refresh rate
         if(frameTimePassed >= 1/FPS){
-            std::cout << "Global Time passed: " << globalTimePassed << std::endl;
+            //std::cout << "Global Time passed: " << globalTimePassed << std::endl;
             lightPos.x = initLightPos.x + lightMoveDistance*cos(move_freq*globalTimePassed);
             lightPos.y = initLightPos.y + lightMoveDistance*sin(move_freq*globalTimePassed);
 
