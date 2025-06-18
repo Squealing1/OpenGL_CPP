@@ -244,7 +244,7 @@ void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO
     shader.use();
     shader.setMat4("view",scene.view);
     shader.setMat4("projection",scene.projection);
-    shader.setVec3("lightPos", lightPos);
+    shader.setVec3("lightPosW", lightPos);
     shader.setVec3("viewPos", ourCamera.Position);
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
