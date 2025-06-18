@@ -22,58 +22,70 @@ glm::vec3 lightPos(0.0f, 0.0f, -2.0f);
 float mxoffset = 0.0f;
 float myoffset = 0.0f;
 void update_deltatime();
-
+void renderCube(GLFWwindow* window,glm::mat4 view, glm::mat4 projection, Shader shader, unsigned int VAO);
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
-void render(GLFWwindow* window,glm::mat4 view, glm::mat4 projection, float fov, Shader lightingShader, Shader lightSourceShader,unsigned int lightVAO, unsigned int objectVAO);
+bool firstMouse = true;
+
+struct Scene{
+    glm::mat4 view;
+    glm::mat4 projection;
+};
+
+void render(GLFWwindow* window,Scene scene, float fov, Shader lightingShader, Shader lightSourceShader,unsigned int lightVAO, unsigned int objectVAO);
+void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO);
+
+
+
+
 int main()
 {
-	// Initization
-	// Initialize glfw
-	glfwInit();
+    // Initization
+    // Initialize glfw
+    glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-	// Create glfw window
-	//For Mac OS X uncomment the line below.
-	//glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-	GLFWwindow* window = glfwCreateWindow(800, 600, "LearnOpenGL", NULL, NULL);
-	if (window == NULL)
-	{
-		std::cout << "Failed to create GLFW window" << std::endl;
-		glfwTerminate();
-		return -1;
-	}
-	glfwMakeContextCurrent(window);
+    // Create glfw window
+    //For Mac OS X uncomment the line below.
+    //glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+    GLFWwindow* window = glfwCreateWindow(800, 600, "LearnOpenGL", NULL, NULL);
+    if (window == NULL)
+    {
+        std::cout << "Failed to create GLFW window" << std::endl;
+        glfwTerminate();
+        return -1;
+    }
+    glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     glfwSetCursorPosCallback(window, mouse_callback);
     glfwSetScrollCallback(window, scroll_callback);
 
-	// Start GLAD
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-	{
-		std::cout << "Failed to initialize GLAD" << std::endl;
-		return -1;
-	}
+    // Start GLAD
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+    {
+        std::cout << "Failed to initialize GLAD" << std::endl;
+        return -1;
+    }
 
-	// Set viewport
-	glViewport(0, 0, 800, 600);
+    // Set viewport
+    glViewport(0, 0, 800, 600);
 
     unsigned int vertex_count = 3;
 
     float vertices[] = {
         -0.5f, -0.5f, -0.5f,
-         0.5f, -0.5f, -0.5f,
-         0.5f,  0.5f, -0.5f,
-         0.5f,  0.5f, -0.5f,
+        0.5f, -0.5f, -0.5f,
+        0.5f,  0.5f, -0.5f,
+        0.5f,  0.5f, -0.5f,
         -0.5f,  0.5f, -0.5f,
         -0.5f, -0.5f, -0.5f,
 
         -0.5f, -0.5f,  0.5f,
-         0.5f, -0.5f,  0.5f,
-         0.5f,  0.5f,  0.5f,
-         0.5f,  0.5f,  0.5f,
+        0.5f, -0.5f,  0.5f,
+        0.5f,  0.5f,  0.5f,
+        0.5f,  0.5f,  0.5f,
         -0.5f,  0.5f,  0.5f,
         -0.5f, -0.5f,  0.5f,
 
@@ -84,27 +96,27 @@ int main()
         -0.5f, -0.5f,  0.5f,
         -0.5f,  0.5f,  0.5f,
 
-         0.5f,  0.5f,  0.5f,
-         0.5f,  0.5f, -0.5f,
-         0.5f, -0.5f, -0.5f,
-         0.5f, -0.5f, -0.5f,
-         0.5f, -0.5f,  0.5f,
-         0.5f,  0.5f,  0.5f,
+        0.5f,  0.5f,  0.5f,
+        0.5f,  0.5f, -0.5f,
+        0.5f, -0.5f, -0.5f,
+        0.5f, -0.5f, -0.5f,
+        0.5f, -0.5f,  0.5f,
+        0.5f,  0.5f,  0.5f,
 
         -0.5f, -0.5f, -0.5f,
-         0.5f, -0.5f, -0.5f,
-         0.5f, -0.5f,  0.5f,
-         0.5f, -0.5f,  0.5f,
+        0.5f, -0.5f, -0.5f,
+        0.5f, -0.5f,  0.5f,
+        0.5f, -0.5f,  0.5f,
         -0.5f, -0.5f,  0.5f,
         -0.5f, -0.5f, -0.5f,
 
         -0.5f,  0.5f, -0.5f,
-         0.5f,  0.5f, -0.5f,
-         0.5f,  0.5f,  0.5f,
-         0.5f,  0.5f,  0.5f,
+        0.5f,  0.5f, -0.5f,
+        0.5f,  0.5f,  0.5f,
+        0.5f,  0.5f,  0.5f,
         -0.5f,  0.5f,  0.5f,
         -0.5f,  0.5f, -0.5f,
-        };
+    };
 
 
 
@@ -159,68 +171,63 @@ int main()
 
 
 
-	glm::mat4 projection;
+    glm::mat4 projection;
     float fov = 45.0f;
     glm::mat4 view = glm::mat4(1.0f);
     float startTime = static_cast<float>(glfwGetTime());
     float FPS = 60;
 
-	// Rendering loop
-	glEnable(GL_DEPTH_TEST);
-	while(!glfwWindowShouldClose(window))
-	{
+    // Rendering loop
+    glEnable(GL_DEPTH_TEST);
+    while(!glfwWindowShouldClose(window))
+    {
         float currentTime = static_cast<float>(glfwGetTime());
         float timePassed = currentTime - startTime;
-		// Input
+        // Input
         update_deltatime();
         processInput(window);
-		// Rendering
-
-        projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
+        // Rendering
 
 
-
-        
-		// Matrix Transformation
-
+        // Matrix Transformation
         view = ourCamera.GetViewMatrix();      
         fov = ourCamera.Zoom;
-
+        projection = glm::perspective(glm::radians(fov), 800.0f / 600.0f, 0.1f, 100.0f);
+        Scene scene;
+        scene.view = view;
+        scene.projection = projection;
+        // Prevents stuttering by rendering at the refresh rate
         if(timePassed >= 1/FPS){
-            render(window,view,projection,fov,lightingShader,lightSourceShader,lightVAO,objectVAO);
+            render(window,scene,fov,lightingShader,lightSourceShader,lightVAO,objectVAO);
             startTime=static_cast<float>(glfwGetTime());
         }
+
+        // This is not part of rendering
         glfwPollEvents();
+    }
 
-	}
-
-	glfwTerminate();
-	return 0;
-	}
-
-void render(GLFWwindow* window,glm::mat4 view, glm::mat4 projection, float fov, Shader lightingShader, Shader lightSourceShader,unsigned int lightVAO, unsigned int objectVAO)	{
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        // Set window background color
-        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-        glBindVertexArray(objectVAO);
-
-        lightingShader.use();
-        lightingShader.setMat4("view",view);
-        lightingShader.setMat4("projection",projection);
-        glDrawArrays(GL_TRIANGLES, 0, 36);
-
-
-        glBindVertexArray(lightVAO);
-        lightSourceShader.use();
-        lightSourceShader.setMat4("view",view);
-        lightSourceShader.setMat4("projection",projection);
-        glDrawArrays(GL_TRIANGLES, 0, 36);
-
-        // Check and call events and swap the buffers
-        glfwSwapBuffers(window);
-
+    glfwTerminate();
+    return 0;
 }
 
+void render(GLFWwindow* window,Scene scene, float fov, Shader lightingShader, Shader lightSourceShader,unsigned int lightVAO, unsigned int objectVAO)	{
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    // Set window background color
+    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    renderCube(window,scene,lightingShader,objectVAO);
+    renderCube(window,scene,lightSourceShader,lightVAO);
+    // Check and call events and swap the buffers
+    glfwSwapBuffers(window);
+}
+
+
+void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO){
+    glBindVertexArray(VAO);
+    shader.use();
+    shader.setMat4("view",scene.view);
+    shader.setMat4("projection",scene.projection);
+    glDrawArrays(GL_TRIANGLES, 0, 36);
+}
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
@@ -228,7 +235,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 }
 
 bool key_press(GLFWwindow *window, int key){
-	return glfwGetKey(window, key) == GLFW_PRESS; 
+    return glfwGetKey(window, key) == GLFW_PRESS;
 }
 
 void reset_mouse_offset(){
@@ -240,7 +247,7 @@ void processInput(GLFWwindow *window)
 {
 
     if(key_press(window, GLFW_KEY_ESCAPE) || key_press(window, GLFW_KEY_ENTER) || (key_press(window, GLFW_KEY_CAPS_LOCK) && key_press(window,GLFW_KEY_LEFT_BRACKET)))
-    glfwSetWindowShouldClose(window, true);
+        glfwSetWindowShouldClose(window, true);
     if (key_press(window, GLFW_KEY_W)) ourCamera.ProcessKeyboard(Camera_Movement::FORWARD,deltaTime);
     if (key_press(window, GLFW_KEY_A)) ourCamera.ProcessKeyboard(Camera_Movement::LEFT,deltaTime);
     if (key_press(window, GLFW_KEY_S)) ourCamera.ProcessKeyboard(Camera_Movement::BACKWARD,deltaTime);
@@ -259,12 +266,23 @@ void update_deltatime(){
 
 
 void mouse_callback(GLFWwindow* window, double xpos, double ypos){
-    mxoffset += xpos - lastX;
-    myoffset += lastY - ypos; // reversed since y-coordinates range from bottom to top
+
+    if (firstMouse){
+        mxoffset=0;
+        myoffset=0;
+        firstMouse = false;
+    }
+    else{
+        mxoffset += xpos - lastX;
+        myoffset += lastY - ypos; // reversed since y-coordinates range from bottom to top
+    }
+
+
     lastX = xpos;
     lastY = ypos;
     ourCamera.ProcessMouseMovement(mxoffset, myoffset);
     reset_mouse_offset();
+
 
 }
 
