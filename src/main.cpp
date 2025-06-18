@@ -252,6 +252,8 @@ void processInput(GLFWwindow *window)
     if (key_press(window, GLFW_KEY_A)) ourCamera.ProcessKeyboard(Camera_Movement::LEFT,deltaTime);
     if (key_press(window, GLFW_KEY_S)) ourCamera.ProcessKeyboard(Camera_Movement::BACKWARD,deltaTime);
     if (key_press(window, GLFW_KEY_D)) ourCamera.ProcessKeyboard(Camera_Movement::RIGHT,deltaTime);
+    if (key_press(window, GLFW_KEY_SPACE)) ourCamera.ProcessKeyboard(Camera_Movement::UP,deltaTime);
+    if (key_press(window, GLFW_KEY_LEFT_SHIFT)) ourCamera.ProcessKeyboard(Camera_Movement::DOWN,deltaTime);
 
 
 }
