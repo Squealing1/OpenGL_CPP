@@ -185,7 +185,7 @@ int main()
     float globalStartTime = static_cast<float>(glfwGetTime());
     float FPS = 60;
     float lightMoveDistance = 1.0f;
-    float move_freq = 1.0f;
+    float move_freq = 0.1f;
     // Rendering loop
     glEnable(GL_DEPTH_TEST);
     while(!glfwWindowShouldClose(window))

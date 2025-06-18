@@ -9,8 +9,8 @@ uniform vec3 viewPos;
 
 void main()
 {
-    float ambientStrength = 0.1;
-    float specularStrength = 0.5;
+    float ambientStrength = 1.0;
+    float specularStrength = 8.3;
     vec3 ambient = ambientStrength * lightColor;
     vec3 viewDir = normalize(viewPos - FragPos);
     vec3 lightDir = normalize(lightPos - FragPos);
