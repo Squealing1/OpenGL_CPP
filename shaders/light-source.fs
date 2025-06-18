@@ -1,10 +1,7 @@
 #version 330 core
 out vec4 FragColor;
+in vec3 Result;
 
-uniform vec3 objectColor;
-uniform vec3 lightColor;
-uniform vec3 lightPos;
-uniform vec3 viewPos;
 
 void main()
 {
