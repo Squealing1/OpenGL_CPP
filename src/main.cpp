@@ -208,7 +208,7 @@ int main()
         scene.projection = projection;
         // Prevents stuttering by rendering at the refresh rate
         if(frameTimePassed >= 1/FPS){
-            std::cout << "Global Time passed: " << globalTimePassed << std::endl;
+            // std::cout << "Global Time passed: " << globalTimePassed << std::endl;
             lightPos.x = initLightPos.x + lightMoveDistance*cos(move_freq*globalTimePassed);
             lightPos.y = initLightPos.y + lightMoveDistance*sin(move_freq*globalTimePassed);
 
