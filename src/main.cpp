@@ -18,7 +18,7 @@ float pitch = 0.0f;
 float deltaTime = 0.0f;	// Time between current frame and last frame
 float lastFrame = 0.0f; // Time of last frame
 float lastX = 400, lastY = 300;
-glm::vec3 initLightPos(0.0, 0.0, 1.2f);
+glm::vec3 initLightPos(0, 0, 1.0f);
 glm::vec3 lightPos = initLightPos;
 
 float mxoffset = 0.0f;
@@ -208,10 +208,10 @@ int main()
         scene.projection = projection;
         // Prevents stuttering by rendering at the refresh rate
         if(frameTimePassed >= 1/FPS){
-            //std::cout << "Global Time passed: " << globalTimePassed << std::endl;
+            std::cout << "Global Time passed: " << globalTimePassed << std::endl;
             lightPos.x = initLightPos.x + lightMoveDistance*cos(move_freq*globalTimePassed);
             lightPos.y = initLightPos.y + lightMoveDistance*sin(move_freq*globalTimePassed);
-            //lightPos.z = initLightPos.z + lightMoveDistance*sin(move_freq*globalTimePassed);
+
             lightModel = glm::mat4(1.0f);
             lightModel = glm::translate(lightModel, lightPos);
             lightModel = glm::scale(lightModel, glm::vec3(0.2f));
@@ -244,10 +244,8 @@ void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO
     shader.use();
     shader.setMat4("view",scene.view);
     shader.setMat4("projection",scene.projection);
-
-    glm::vec3 viewPos = glm::vec3(scene.view[3][0],scene.view[3][1],scene.view[3][2]);
-    shader.setVec3("lightPos", lightPos - viewPos);
-    //shader.setVec3("viewPos", ourCamera.Position);
+    shader.setVec3("lightPos", lightPos);
+    shader.setVec3("viewPos", ourCamera.Position);
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
