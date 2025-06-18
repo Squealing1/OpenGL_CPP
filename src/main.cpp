@@ -18,7 +18,8 @@ float pitch = 0.0f;
 float deltaTime = 0.0f;	// Time between current frame and last frame
 float lastFrame = 0.0f; // Time of last frame
 float lastX = 400, lastY = 300;
-glm::vec3 lightPos(1.2f, 1.0f, 2.0f);
+glm::vec3 initLightPos(0, 0, 1.0f);
+glm::vec3 lightPos = initLightPos;
 
 float mxoffset = 0.0f;
 float myoffset = 0.0f;
@@ -180,15 +181,18 @@ int main()
     glm::mat4 projection;
     float fov = 45.0f;
     glm::mat4 view = glm::mat4(1.0f);
-    float startTime = static_cast<float>(glfwGetTime());
+    float frameStartTime = static_cast<float>(glfwGetTime());
+    float globalStartTime = static_cast<float>(glfwGetTime());
     float FPS = 60;
-
+    float lightMoveDistance = 1.0f;
+    float move_freq = 1.0f;
     // Rendering loop
     glEnable(GL_DEPTH_TEST);
     while(!glfwWindowShouldClose(window))
     {
-        float currentTime = static_cast<float>(glfwGetTime());
-        float timePassed = currentTime - startTime;
+        float globalCurrentTime = static_cast<float>(glfwGetTime());
+        float globalTimePassed = globalCurrentTime - globalStartTime;
+        float frameTimePassed = globalCurrentTime - frameStartTime;
         // Input
         update_deltatime();
         processInput(window);
@@ -203,9 +207,17 @@ int main()
         scene.view = view;
         scene.projection = projection;
         // Prevents stuttering by rendering at the refresh rate
-        if(timePassed >= 1/FPS){
+        if(frameTimePassed >= 1/FPS){
+            std::cout << "Global Time passed: " << globalTimePassed << std::endl;
+            lightPos.x = initLightPos.x + lightMoveDistance*cos(move_freq*globalTimePassed);
+            lightPos.y = initLightPos.y + lightMoveDistance*sin(move_freq*globalTimePassed);
+
+            lightModel = glm::mat4(1.0f);
+            lightModel = glm::translate(lightModel, lightPos);
+            lightModel = glm::scale(lightModel, glm::vec3(0.2f));
+            lightSourceShader.setMat4("model", lightModel);
             render(window,scene,fov,lightingShader,lightSourceShader,lightVAO,objectVAO);
-            startTime=static_cast<float>(glfwGetTime());
+            frameStartTime=static_cast<float>(glfwGetTime());
         }
 
         // This is not part of rendering
