@@ -290,6 +290,7 @@ void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO
     shader.setVec3("light.ambient", light.ambient * lightColor);
     shader.setVec3("light.diffuse", light.diffuse * light.ambient);
     shader.setVec3("light.specular", light.specular);
+    shader.setVec3("lightColor", lightColor);
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
