@@ -19,7 +19,7 @@ float pitch = 0.0f;
 float deltaTime = 0.0f;	// Time between current frame and last frame
 float lastFrame = 0.0f; // Time of last frame
 float lastX = 400, lastY = 300;
-glm::vec3 initLightPos(0, 0, 2.0f);
+glm::vec3 initLightPos(0, 0, 1.0f);
 glm::vec3 lightPos = initLightPos;
 
 float mxoffset = 0.0f;
@@ -225,8 +225,8 @@ int main()
             frames+=1;
             //std::cout << "Global Time passed: " << globalTimePassed << std::endl;
             float constantTime = 2.3f;
-            lightPos.x = initLightPos.x + lightMoveDistance*cos(move_freq*constantTime);
-            lightPos.y = initLightPos.y + lightMoveDistance*sin(move_freq*constantTime);
+            lightPos.x = initLightPos.x + lightMoveDistance*cos(move_freq*globalCurrentTime);
+            lightPos.y = initLightPos.y + lightMoveDistance*sin(move_freq*globalCurrentTime);
 
         lightModel = glm::mat4(1.0f);
         lightModel = glm::translate(lightModel, lightPos);
@@ -254,13 +254,15 @@ void render(GLFWwindow* window,Scene scene, float fov, Shader lightingShader, Sh
     // Set window background color
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
     Material matty = {
-        glm::vec3(1.0f, 0.5f, 0.31f),
-        glm::vec3(1.0f, 0.5f, 0.31f),
-        glm::vec3(0.5f, 0.5f, 0.5f),
+        glm::vec3( 	0.0, 	0.1, 	0.06),
+        glm::vec3(0.0, 	0.50980392, 	0.50980392),
+        glm::vec3(0.50196078, 	0.50196078, 	0.50196078),
         32.0f};
-    Light light = {glm::vec3(  0.2f, 0.2f, 0.2f),
-    glm::vec3(  0.5f, 0.5f, 0.5f), // darken diffuse light a bit
-    glm::vec3( 1.0f, 1.0f, 1.0f)};
+    Light light = {
+    glm::vec3(  1, 1, 1),
+    glm::vec3(  1, 1, 1), // darken diffuse light a bit
+    glm::vec3( 1.0f, 1.0f, 1.0f)
+};
     renderCube(window,scene,lightingShader,objectVAO,matty,light);
     renderCube(window,scene,lightSourceShader,lightVAO, matty,light);
 
