@@ -18,7 +18,7 @@ float pitch = 0.0f;
 float deltaTime = 0.0f;	// Time between current frame and last frame
 float lastFrame = 0.0f; // Time of last frame
 float lastX = 400, lastY = 300;
-glm::vec3 initLightPos(0, 0, 1.0f);
+glm::vec3 initLightPos(0, 0, 2.0f);
 glm::vec3 lightPos = initLightPos;
 
 float mxoffset = 0.0f;
@@ -40,7 +40,13 @@ struct Material{
     float shininess;
 };
 
-void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO, Material matty);
+struct Light{
+    glm::vec3 ambient;
+    glm::vec3 diffuse;
+    glm::vec3 specular;
+};
+
+void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO, Material matty, Light light);
 void render(GLFWwindow* window,Scene scene, float fov, Shader lightingShader, Shader lightSourceShader,unsigned int lightVAO, unsigned int objectVAO);
 
 
@@ -191,7 +197,7 @@ int main()
     float globalStartTime = static_cast<float>(glfwGetTime());
     float FPS = 60;
     float lightMoveDistance = 1.0f;
-    float move_freq = 1.0f;
+    float move_freq = 3.0f;
     // Rendering loop
     glEnable(GL_DEPTH_TEST);
     while(!glfwWindowShouldClose(window))
@@ -243,17 +249,27 @@ void render(GLFWwindow* window,Scene scene, float fov, Shader lightingShader, Sh
         glm::vec3(1.0f, 0.5f, 0.31f),
         glm::vec3(0.5f, 0.5f, 0.5f),
         32.0f};
-    renderCube(window,scene,lightingShader,objectVAO,matty);
-    renderCube(window,scene,lightSourceShader,lightVAO, matty);
+    Light light = {glm::vec3(  0.2f, 0.2f, 0.2f),
+    glm::vec3(  0.5f, 0.5f, 0.5f), // darken diffuse light a bit
+    glm::vec3( 1.0f, 1.0f, 1.0f)};
+    renderCube(window,scene,lightingShader,objectVAO,matty,light);
+    renderCube(window,scene,lightSourceShader,lightVAO, matty,light);
 
     // Check and call events and swap the buffers
     glfwSwapBuffers(window);
 }
 
 
-void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO, Material matty){
+void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO, Material matty, Light light){
     glBindVertexArray(VAO);
     shader.use();
+    glm::vec3 lightColor;
+    lightColor.x = sin(glfwGetTime() * 2.0f);
+    lightColor.y = sin(glfwGetTime() * 0.7f);
+    lightColor.z = sin(glfwGetTime() * 1.3f);
+      
+    glm::vec3 diffuseColor = lightColor   * glm::vec3(0.5f); 
+    glm::vec3 ambientColor = diffuseColor * glm::vec3(0.2f);
     shader.setMat4("view",scene.view);
     shader.setMat4("projection",scene.projection);
     shader.setVec3("lightPos", lightPos);
@@ -262,6 +278,9 @@ void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO
     shader.setVec3("material.diffuse", matty.diffuse);
     shader.setVec3("material.specular", matty.specular);
     shader.setFloat("material.shininess", matty.shininess);
+    shader.setVec3("light.ambient", light.ambient * lightColor);
+    shader.setVec3("light.diffuse", light.diffuse * light.ambient);
+    shader.setVec3("light.specular", light.specular);
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
