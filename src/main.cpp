@@ -272,13 +272,6 @@ void render(GLFWwindow* window,Scene scene, float fov, Shader lightingShader, Sh
 void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO, Material matty, Light light){
     glBindVertexArray(VAO);
     shader.use();
-    glm::vec3 lightColor;
-    lightColor.x = sin(glfwGetTime() * 2.0f);
-    lightColor.y = sin(glfwGetTime() * 0.7f);
-    lightColor.z = sin(glfwGetTime() * 1.3f);
-      
-    glm::vec3 diffuseColor = lightColor   * glm::vec3(0.5f); 
-    glm::vec3 ambientColor = diffuseColor * glm::vec3(0.2f);
     shader.setMat4("view",scene.view);
     shader.setMat4("projection",scene.projection);
     shader.setVec3("lightPos", lightPos);
@@ -287,8 +280,8 @@ void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO
     shader.setVec3("material.diffuse", matty.diffuse);
     shader.setVec3("material.specular", matty.specular);
     shader.setFloat("material.shininess", matty.shininess);
-    shader.setVec3("light.ambient", light.ambient * lightColor);
-    shader.setVec3("light.diffuse", light.diffuse * light.ambient);
+    shader.setVec3("light.ambient", light.ambient);
+    shader.setVec3("light.diffuse", light.diffuse);
     shader.setVec3("light.specular", light.specular);
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
