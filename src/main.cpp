@@ -33,7 +33,14 @@ struct Scene{
     glm::mat4 projection;
 };
 
-void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO, bool is_material=false);
+struct Material{
+    glm::vec3 ambient;
+    glm::vec3 diffuse;
+    glm::vec3 specular;
+    float shininess;
+};
+
+void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO, Material matty);
 void render(GLFWwindow* window,Scene scene, float fov, Shader lightingShader, Shader lightSourceShader,unsigned int lightVAO, unsigned int objectVAO);
 
 
@@ -231,27 +238,30 @@ void render(GLFWwindow* window,Scene scene, float fov, Shader lightingShader, Sh
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     // Set window background color
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-    renderCube(window,scene,lightingShader,objectVAO,true);
-    renderCube(window,scene,lightSourceShader,lightVAO, false);
+    Material matty = {
+        glm::vec3(1.0f, 0.5f, 0.31f),
+        glm::vec3(1.0f, 0.5f, 0.31f),
+        glm::vec3(0.5f, 0.5f, 0.5f),
+        32.0f};
+    renderCube(window,scene,lightingShader,objectVAO,matty);
+    renderCube(window,scene,lightSourceShader,lightVAO, matty);
 
     // Check and call events and swap the buffers
     glfwSwapBuffers(window);
 }
 
 
-void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO, bool is_material){
+void renderCube(GLFWwindow* window,Scene scene,  Shader shader, unsigned int VAO, Material matty){
     glBindVertexArray(VAO);
     shader.use();
     shader.setMat4("view",scene.view);
     shader.setMat4("projection",scene.projection);
     shader.setVec3("lightPos", lightPos);
     shader.setVec3("viewPos", ourCamera.Position);
-    if (is_material){
-        shader.setVec3("material.ambient", glm::vec3(1.0f, 0.5f, 0.31f));
-        shader.setVec3("material.diffuse", glm::vec3(1.0f, 0.5f, 0.31f));
-        shader.setVec3("material.specular", glm::vec3(0.5f, 0.5f, 0.5f));
-        shader.setFloat("material.shininess", 32.0f);
-    }
+    shader.setVec3("material.ambient", matty.ambient);
+    shader.setVec3("material.diffuse", matty.diffuse);
+    shader.setVec3("material.specular", matty.specular);
+    shader.setFloat("material.shininess", matty.shininess);
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
