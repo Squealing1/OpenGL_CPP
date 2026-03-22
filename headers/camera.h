@@ -4,6 +4,7 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <ostream>
 
 // Defines several possible options for camera movement. Used as abstraction to stay away from window-system specific input methods
 enum Camera_Movement {
@@ -119,6 +120,7 @@ public:
         if (Zoom > 45.0f)
             Zoom = 45.0f;
     }
+    
 
 private:
     // calculates the front vector from the Camera's (updated) Euler Angles
@@ -135,5 +137,14 @@ private:
         Up    = glm::normalize(glm::cross(Right, Front));
     }
 };
+
+
+inline std::ostream& operator<<(std::ostream& os, const Camera& cam){
+    os << "{Pos=(" << cam.Position.x << ',' << cam.Position.y << ',' << cam.Position.z << ')' << ", "
+        << "Up=(" << cam.Up.x << ',' << cam.Up.y << ',' << cam.Up.z << "), "
+        << "Rot=(" << cam.Yaw << ',' << cam.Pitch << ")}";
+    return os;
+}
+
 #endif
 

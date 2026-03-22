@@ -8,11 +8,12 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <camera.h>
+#include <sys/types.h>
 // Function Prototypes
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow *window);
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
-Camera ourCamera(glm::vec3(0.0f,0.0f,5.0f));
+Camera ourCamera(-1.94475f,-0.665102f,4.51789f,0.0f,1.0f,0.0f,-48.1011f,13.3001f);
 // Global Variables
 float pitch = 0.0f;
 float deltaTime = 0.0f;	// Time between current frame and last frame
@@ -198,6 +199,7 @@ int main()
     float FPS = 60;
     float lightMoveDistance = 1.0f;
     float move_freq = 3.0f;
+    u_int32_t frames = 0.0f;
     // Rendering loop
     glEnable(GL_DEPTH_TEST);
     while(!glfwWindowShouldClose(window))
@@ -220,16 +222,23 @@ int main()
         scene.projection = projection;
         // Prevents stuttering by rendering at the refresh rate
         if(frameTimePassed >= 1/FPS){
-            std::cout << "Global Time passed: " << globalTimePassed << std::endl;
-            lightPos.x = initLightPos.x + lightMoveDistance*cos(move_freq*globalTimePassed);
-            lightPos.y = initLightPos.y + lightMoveDistance*sin(move_freq*globalTimePassed);
+            frames+=1;
+            //std::cout << "Global Time passed: " << globalTimePassed << std::endl;
+            float constantTime = 2.3f;
+            lightPos.x = initLightPos.x + lightMoveDistance*cos(move_freq*constantTime);
+            lightPos.y = initLightPos.y + lightMoveDistance*sin(move_freq*constantTime);
 
-            lightModel = glm::mat4(1.0f);
-            lightModel = glm::translate(lightModel, lightPos);
-            lightModel = glm::scale(lightModel, glm::vec3(0.2f));
-            lightSourceShader.setMat4("model", lightModel);
-            render(window,scene,fov,lightingShader,lightSourceShader,lightVAO,objectVAO);
-            frameStartTime=static_cast<float>(glfwGetTime());
+        lightModel = glm::mat4(1.0f);
+        lightModel = glm::translate(lightModel, lightPos);
+        lightModel = glm::scale(lightModel, glm::vec3(0.2f));
+        lightSourceShader.setMat4("model", lightModel);
+        render(window,scene,fov,lightingShader,lightSourceShader,lightVAO,objectVAO);
+        frameStartTime=static_cast<float>(glfwGetTime());
+        if( frames % 60 == 0 ){
+            std::cout << "Frames: " << frames << std::endl;
+            std::cout << "Camera: " << ourCamera << std::endl;
+
+            }
         }
 
         // This is not part of rendering
